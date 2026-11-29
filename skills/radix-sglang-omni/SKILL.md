@@ -21,7 +21,7 @@ For a task containing both, give the benchmark and profiler passes separate entr
 Append a Radix block to the chosen workflow's plan before assignment or inference:
 
 - machine/assignment ownership, H100/H200 SKU and count, and approval state;
-- default four-hour duration or explicitly approved duration; actual expiry once known; renewal authorization (default none); cleanup reserve and release policy;
+- default four-hour duration or explicitly approved duration; actual expiry once known; renewal authorization (default none); cleanup reserve and assignment disposition (retain by default per radix-run-time);
 - SSH alias from provider connection output and remote working directory;
 - relevant CI workflow/setup, immutable image digest or isolated dependency pins;
 - exact A/B revisions, dirty fingerprints, separate source archives/import roots, and the intended semantic difference;
@@ -36,11 +36,11 @@ Use local read-only checks before requesting an assignment. Runtime gates requir
 1. Let `radix-run-time` acquire or validate the explicitly supplied assignment. Immediately record its identifiers, expiry, GPU mapping, SSH alias, and unique remote run path locally.
 2. Complete the runtime GPU/container gate and shared execution readiness, including its compile-environment contract. The installed image alone is not CI parity: apply and record any relevant post-image CI setup.
 3. Upload each source arm independently. Set an arm-specific `PYTHONPATH` for server and client; verify `sglang_omni.__file__` and the benchmark module's `__file__` inside that arm. Two editable installs in one environment do not provide isolated sources. A flag on Head is not a Base checkout.
-4. Complete cheap controller checks before inference: exact manifest order/counts, archive and cohort hashes, output parents, import paths, fresh-server stop/release behavior, and artifact retrieval. Reuse unchanged source-test evidence; test newly changed orchestration at its own seam.
+4. Complete cheap controller checks before inference: exact manifest order/counts, archive and cohort hashes, output parents, import paths, fresh-server teardown, and artifact retrieval. Reuse unchanged source-test evidence; test newly changed orchestration at its own seam.
 5. Lock the manifest and run only its entries. For a single-server benchmark, restart every visit, **including adjacent B visits**; each restart receives the same substantial warmup and each workload its adjacent shape-warmup/timed-leg pair. With two approved live servers, follow the shared contract's retained-pair schedule instead. GPU lease reuse is distinct from server-process reuse.
 6. Record requested and effective runtime settings: actual async execution, precision/deterministic modes, CUDA Graph use, batching limits, dependency versions, and source/patch identities relevant to the hypothesis. Verify real checkpoint outputs and device behavior; CPU mocks establish routing, not numerical parity.
 7. Persist each leg's terminal result and raw request/scorer records before advancing. Apply the shared benchmark contract's compilation-recovery branches and record the conditional tail as executed or skipped with its deciding evidence. Monitor the lease and keep enough time for artifacts and cleanup. An insufficient lease pauses execution or uses an explicitly authorized extension; it never justifies silently shrinking the cohort or changing the schedule.
-8. Stop owned work after the last approved remote task. Metric extraction from saved tensors can be an explicit bounded remote entry; interpret results after GPU work stops. Retrieve and checksum-verify required artifacts, then release and verify the assignment through `radix-run-time` unless explicitly retained.
+8. Stop owned work after the last approved remote task. Metric extraction from saved tensors can be an explicit bounded remote entry; interpret results after GPU work stops. Retrieve and checksum-verify required artifacts, then verify process cleanup and apply the `radix-run-time` assignment policy. Retain the GPU assignment until expiry by default and report its status and expiry. Release only on explicit user request.
 
 ## Evidence and reporting
 
