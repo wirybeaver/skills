@@ -19,11 +19,11 @@ A diagnostic request is not permission to invent a benchmark campaign. Scope a d
 
 Lock the approved sources, placement, ordered workloads, visits, warmups,
 scorers, cohorts, and budget in an immutable manifest before GPU allocation or use of an existing assignment.
-Screening runs **256 samples per timed workload leg**. Full qualification is
-optional: it uses the same visit order and 256 samples per timed leg, and may
-use a broader separately approved workload map. Run it only if screening
-passes its preapproved criterion and the full stage was explicitly approved;
-a screening pass alone does not authorize it.
+For request-based serving, run **256 samples per timed workload leg**.
+For full-duplex workloads, use the session count or dataset pair count specified
+by the workload. Full qualification is optional and may use a broader separately
+approved workload map. Run it only if screening passes its preapproved criterion
+and the full stage was explicitly approved.
 
 ### Optional early quality check
 
@@ -82,9 +82,8 @@ For each visit, iterate the approved workload list. Run one shape warmup
 immediately followed by one timed leg per workload before advancing to the
 next; do not transpose the workload and visit loops. Workloads queued for
 compilation recovery resume in the consolidated recovery pass below. A/A and
-A/B use matching workloads and sample counts within each stage. Optional full qualification
-retains the visit order, shape-warmup policy, and 256 samples per timed leg;
-any broader workload map must be explicitly approved.
+A/B use matching workloads and sample counts within each stage. Full qualification
+uses the same visit order, shape-warmup policy, and per-leg count rules as screening.
 
 ### Compilation during timed visits
 
